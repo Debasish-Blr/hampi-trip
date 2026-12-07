@@ -100,6 +100,12 @@ footer button{margin-top:6px}
   body{max-width:1320px;padding:24px 32px}
   .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
   .exp-h{margin-top:0}
+  /* expenses column scrolls on its own; its heading and filters stay pinned at the top */
+  .col-exp{position:sticky;top:16px;max-height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 8px 16px 0}
+  .exp-head{position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:4px}
+  /* keep the open day's heading visible under the filters while scrolling through it */
+  .col-exp details.day[open]>summary{position:sticky;top:calc(var(--hh,0px) - 2px);z-index:1;background:var(--card);border-radius:10px 10px 0 0;border-bottom:1px solid var(--line)}
+  .exp-head .sub:last-child{margin-bottom:8px}
 }
 /* cards that end up narrow (e.g. a laptop column): stack rows like on a phone */
 @container (max-width:560px){
@@ -191,6 +197,7 @@ body:not(.editing) .edit-only{display:none!important}
   <div class="act"><button class="p">Save</button><button type="button" id="cancelBtn">Cancel</button></div>
 </form>
 
+<div class="exp-head">
 <h2 class="exp-h">All expenses</h2>
 <div class="bar-top">
   <span class="filters"><label>Paid by <select id="who"></select></label>
@@ -198,6 +205,7 @@ body:not(.editing) .edit-only{display:none!important}
   <span class="sub" id="count"></span>
 </div>
 <p class="sub" id="dayHint">Tap a day to see its expenses.</p>
+</div>
 <div id="rows"></div>
 </div>
 </main>
@@ -314,8 +322,13 @@ const pname=id=>S.people.find(p=>p.id===id)?.name;
 
 $('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
 $('filter').innerHTML='<option value="All">All categories</option>'+CATS.map(c=>`<option>${c}</option>`).join('');
-$('filter').onchange=e=>{flt=e.target.value;render()};
-$('who').onchange=e=>{fwho=e.target.value;render()};
+// after a filter change, jump the (separately scrolling, on laptops) expense list back to the top
+// height of the pinned expenses heading, so open day headings can pin just below it
+const setHH=()=>{const h=document.querySelector('.exp-head');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};
+addEventListener('resize',setHH);
+const expTop=()=>{const c=document.querySelector('.col-exp');if(c&&c.scrollHeight>c.clientHeight)c.scrollTop=0};
+$('filter').onchange=e=>{flt=e.target.value;render();setHH();expTop()};
+$('who').onchange=e=>{fwho=e.target.value;render();setHH();expTop()};
 // plain-language helpers for 50+ readers
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a.at(-1);
 const inr2=n=>Math.abs(n*100-Math.round(n)*100)<0.5?inr(n):'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -491,7 +504,7 @@ function applyMode(){const on=canEdit()&&wantEdit();document.body.classList.togg
   if(!on)f.classList.add('hide')}
 $('mode').onclick=()=>{try{wantEdit()?localStorage.removeItem(EDIT):localStorage.setItem(EDIT,'1')}catch(e){}applyMode()};
 addEventListener('hashchange',applyMode);applyMode();
-render();
+render();setHH();
 </script>
 </body>
 </html>
