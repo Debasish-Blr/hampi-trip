@@ -77,7 +77,9 @@ details.person>summary{min-height:52px}
 .bl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:5px 0;border-bottom:1px dotted var(--line)}
 .bl span:first-child{flex:1 1 10em;min-width:0}
 .bl span:last-child{white-space:nowrap;text-align:right;margin-left:auto}
-.bl.tl{font-weight:700;border-bottom:0}
+.bl.tl{font-weight:700;border-bottom:0;margin-top:12px}
+.breakdown details.more .bl{padding-left:22px}
+.step3{margin:8px 0 0;font-size:19px}
 /* expenses grouped by day */
 details.day{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
 details.day>summary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:14px 16px;min-height:52px;font-size:19px}
@@ -348,16 +350,30 @@ function render(){
   $('perPerson').innerHTML=!net.length?'':gl.length===1?`Cost per person: <b>${inr(+gl[0][0])}</b>`
     :'Cost per person: '+gl.map(([v,names])=>`<b>${inr(+v)}</b> each for ${esc(and(names))}`).join(' · ');
   $('splitNote').innerHTML=splitNote();
-  $('bal').innerHTML=net.map(x=>{const r=recv(x.id),g=give(x.id),mine=S.exp.filter(h=>spl(h).includes(x.id)&&h.paid>0&&S.people.some(p=>p.id===h.payer));
+  // Each person's card: three short, checkable steps (what they paid · their part, by sharing group · the difference).
+  // Their part is explained per sharing group, not per item, so no line can be misread as "this person paid for that".
+  const FR={2:'½',3:'⅓',4:'¼',5:'⅕',6:'⅙',8:'⅛'};
+  const valid=h=>h.paid>0&&S.people.some(p=>p.id===h.payer)&&spl(h).length;
+  $('bal').innerHTML=net.map(x=>{const r=recv(x.id),g=give(x.id),nm=esc(x.name);
     const res=r?`<span class="pos">receives ${inr(r)}</span>`:g?`<span class="neg">pays ${inr(g)}</span>`:'<span>nothing to settle</span>';
-    const paidFor=S.exp.filter(h=>h.payer===x.id&&h.paid>0&&spl(h).length);
-    return `<details class="person"><summary class="prow"><span><span class="tw"></span><b>${esc(x.name)}</b></span><span data-l="Paid">${inr(x.paid)}</span><span data-l="Their part">${inr(x.share)}</span>${res}</summary>
-    <div class="breakdown"><p><b>${esc(x.name)}'s part of each cost</b></p>
-    ${mine.sort((a,b)=>(when(a)||'').localeCompare(when(b)||'')).map(h=>{const k=spl(h).length;return `<div class="bl"><span>${fmt(when(h))} · ${esc(h.name)}</span><span>${inr2(h.paid)}${k>1?` ÷ ${k} = <b>${inr2(h.paid/k)}</b>`:''}</span></div>`}).join('')}
-    <div class="bl tl"><span>Their part in total</span><span>${inr2(x.share)}</span></div>
-    <p>${paidFor.length?`${esc(x.name)} paid <b>${inr2(x.paid)}</b> for the group (${paidFor.length} item${paidFor.length===1?'':'s'}, marked “Paid by ${esc(x.name)}” in the list below).`:`${esc(x.name)} did not pay for any shared cost.`}<br>
-    ${inr2(x.paid)} paid − ${inr2(x.share)} part = ${x.net>=0?'<b>'+inr2(x.net)+'</b> to receive':'<b>'+inr2(-x.net)+'</b> to pay'}${(r||g)&&Math.abs(Math.abs(x.net)-(r||g))>=0.005?`, which rounds to <b>${inr(r||g)}</b> in the payments above`:''}.</p></div></details>`}).join('');
-  $('roundNote').textContent=txR.length?'Payments are rounded to whole rupees, so a total can differ by a rupee or two from “paid − part”.':'';
+    const paidFor=S.exp.filter(h=>h.payer===x.id&&valid(h)).sort((a,b)=>(when(a)||'').localeCompare(when(b)||''));
+    const grp={};S.exp.filter(h=>valid(h)&&spl(h).includes(x.id)).forEach(h=>{const sp=[...spl(h)].sort(),k=sp.join();(grp[k]??={sp,sum:0}).sum+=h.paid});
+    const parts=Object.values(grp).sort((a,b)=>b.sum-a.sum).map(({sp,sum})=>{const k=sp.length,others=sp.filter(id=>id!==x.id).map(pname);
+      const what=k===1?`${inr2(sum)} for ${nm} only`:`${FR[k]||'1/'+k} of ${inr2(sum)} ${k===S.people.length?`shared by all ${k}`:`shared with ${esc(and(others))}`}`;
+      return `<div class="bl"><span>• ${what}</span><span>= ${inr2(sum/k)}</span></div>`}).join('');
+    const exact=Math.abs(x.net),fin=r||g,diff=fin-exact;
+    const finLine=fin?`<p class="step3">→ ${nm} ${r?'receives':'pays'} <b>${inr(fin)}</b>${Math.abs(diff)<0.005?'':Math.abs(diff)<1?' (rounded to the nearest rupee)'
+      :` (${inr2(Math.abs(diff))} ${diff>0?'more':'less'}, because each payment is rounded to the nearest rupee)`}</p>`:`<p class="step3">→ Nothing to pay or receive.</p>`;
+    return `<details class="person"><summary class="prow"><span><span class="tw"></span><b>${nm}</b></span><span data-l="Paid">${inr(x.paid)}</span><span data-l="Their part">${inr(x.share)}</span>${res}</summary>
+    <div class="breakdown">
+    <div class="bl tl"><span>1. ${nm} paid for the group</span><span>${inr2(x.paid)}</span></div>
+    ${paidFor.length?`<details class="more"><summary><span class="tw"></span>See the ${paidFor.length} payment${paidFor.length===1?'':'s'}</summary>${paidFor.map(h=>`<div class="bl"><span>${fmt(when(h))} · ${esc(h.name)}</span><span>${inr2(h.paid)}</span></div>`).join('')}</details>`
+      :`<p class="sub">${nm} did not pay for anything shared.</p>`}
+    <div class="bl tl"><span>2. ${nm}'s part of the costs</span><span>${inr2(x.share)}</span></div>
+    ${parts}
+    <div class="bl tl"><span>3. ${inr2(x.paid)} paid − ${inr2(x.share)} part</span><span>= ${inr2(exact)} to ${x.net>=0?'receive':'pay'}</span></div>
+    ${finLine}</div></details>`}).join('');
+  $('roundNote').textContent=txR.length?'Payments are rounded to the nearest rupee.':'';
 
   const al=[],today=new Date();today.setHours(0,0,0,0);
   if(skipped)al.push(['bad',`${skipped} paid expense${skipped>1?'s have':' has'} no “paid by” or split — left out of balances. Edit to fix.`]);
