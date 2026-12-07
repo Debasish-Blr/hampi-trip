@@ -26,7 +26,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#161412;--card:#201d1a;--ink:#f2f0ec;--mute:#c4beb4;--line:#3d3933;--acc:#f0905f;--ok:#6fd096;--warn:#f0c060;--bad:#ff8574;--hero:#2a221c}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0 auto;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif;padding:16px;max-width:1100px}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif;padding:16px;max-width:860px}
 h1{font-size:26px;line-height:1.25;margin:0}
 h2{font-size:19px;margin:0 0 10px}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
@@ -36,7 +36,8 @@ button,select{min-height:44px;cursor:pointer}button{min-width:44px}
 button.p{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
 @media(prefers-color-scheme:dark){button.p{color:#1a1410}}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;container-type:inline-size}
+.exp-h{margin-top:24px}
 /* who-pays-whom hero */
 .hero{background:var(--hero);border:2px solid var(--acc)}
 .hero h2{font-size:22px}
@@ -94,6 +95,21 @@ details.more>summary{color:var(--acc);font-size:16px;min-height:44px;display:fle
 .empty{padding:28px;text-align:center;color:var(--mute)}
 footer{margin:24px 0 8px;text-align:center;color:var(--mute);font-size:16px}
 footer button{margin-top:6px}
+/* laptops & wider: summary on the left, expenses on the right */
+@media(min-width:1100px){
+  body{max-width:1320px;padding:24px 32px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+  .exp-h{margin-top:0}
+}
+/* cards that end up narrow (e.g. a laptop column): stack rows like on a phone */
+@container (max-width:560px){
+  .phead{display:none}
+  .prow{grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 4px}
+  .prow>span{text-align:left!important}
+  .prow>span:first-child,.prow>span:last-child{grid-column:1/-1}
+  .prow>span[data-l]::before{content:attr(data-l) ' ';color:var(--mute);font-size:16px}
+  .bar{grid-template-columns:1fr auto;gap:4px 10px}.bar i{grid-column:1/-1;order:3}
+}
 /* read-only unless editing is switched on */
 body:not(.editing) .edit-only{display:none!important}
 /* phones: no sideways scrolling; tables become stacked cards */
@@ -126,6 +142,8 @@ body:not(.editing) .edit-only{display:none!important}
   </div>
 </header>
 
+<main class="layout">
+<div class="col col-sum">
 <section class="card hero">
   <h2>Who pays whom</h2>
   <div id="settle"></div>
@@ -139,11 +157,13 @@ body:not(.editing) .edit-only{display:none!important}
   <h2>Each person's total</h2>
   <div class="people edit-only" id="people"></div>
   <p class="sub">Tap a name to see how their part was worked out.</p>
-  <div class="prow phead"><span>Name</span><span>Paid</span><span>Their part of the costs</span><span>To pay / receive</span></div>
+  <div class="prow phead"><span>Name</span><span>Paid</span><span>Their part</span><span>To pay / receive</span></div>
   <div id="bal"></div>
   <p class="sub" id="roundNote"></p>
 </div>
 <div class="card"><h2>By category</h2><div id="cats"></div></div>
+</div>
+<div class="col col-exp">
 
 <form id="f" class="hide">
   <label>Category *<select name="cat" id="cat"></select></label>
@@ -171,7 +191,7 @@ body:not(.editing) .edit-only{display:none!important}
   <div class="act"><button class="p">Save</button><button type="button" id="cancelBtn">Cancel</button></div>
 </form>
 
-<h2 style="margin-top:24px">All expenses</h2>
+<h2 class="exp-h">All expenses</h2>
 <div class="bar-top">
   <span class="filters"><label>Paid by <select id="who"></select></label>
   <label>Category <select id="filter"></select></label></span>
@@ -179,6 +199,8 @@ body:not(.editing) .edit-only{display:none!important}
 </div>
 <p class="sub" id="dayHint">Tap a day to see its expenses.</p>
 <div id="rows"></div>
+</div>
+</main>
 <footer id="modeBox" class="hide"><div id="modeNote"></div><button id="mode"></button></footer>
 
 <script>
