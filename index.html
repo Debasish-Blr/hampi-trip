@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Hampi Trip Expenses</title>
+<style>
+/* Readers are 50+: large type, strong contrast, big tap targets, read-only unless editing is switched on. */
+:root{--bg:#faf8f4;--card:#fff;--ink:#1d1d1d;--mute:#555;--line:#d9d2c5;--acc:#a84a22;--ok:#1f6b3f;--warn:#8a5a00;--bad:#b02a1c;--hero:#fdf3ea}
+@media(prefers-color-scheme:dark){:root{--bg:#161412;--card:#201d1a;--ink:#f2f0ec;--mute:#c4beb4;--line:#3d3933;--acc:#f0905f;--ok:#6fd096;--warn:#f0c060;--bad:#ff8574;--hero:#2a221c}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif;padding:16px;max-width:1100px}
+h1{font-size:26px;line-height:1.25;margin:0}
+h2{font-size:19px;margin:0 0 10px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+header .tools{display:flex;flex-wrap:wrap;gap:8px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+button,select{min-height:44px;cursor:pointer}button{min-width:44px}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+@media(prefers-color-scheme:dark){button.p{color:#1a1410}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+/* who-pays-whom hero */
+.hero{background:var(--hero);border:2px solid var(--acc)}
+.hero h2{font-size:22px}
+.pay{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:21px}
+.pay:last-of-type{border-bottom:0}
+.pay .amt{font-size:28px;font-weight:700;white-space:nowrap}
+.tot{margin:12px 0 0;font-size:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:16px}.two .card{margin:0}
+.bar{display:grid;grid-template-columns:170px 1fr 190px;gap:10px;align-items:center;padding:5px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--acc);min-width:3px}
+.bar em{font-style:normal;text-align:right;white-space:nowrap}
+.alerts div{padding:10px 14px;border-radius:8px;margin-bottom:8px;border:1px solid var(--line);border-left:5px solid var(--warn);background:var(--card)}
+.alerts .bad{border-left-color:var(--bad)}
+.people{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);border-radius:22px;padding:2px 2px 2px 14px;display:inline-flex;gap:2px;align-items:center}
+.chip button{border:0;background:none;color:var(--mute);min-width:44px}
+.pos{color:var(--ok);font-weight:600}.neg{color:var(--bad);font-weight:600}
+form{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+form label{display:flex;flex-direction:column;font-size:16px;color:var(--mute);gap:4px}
+form .wide{grid-column:1/-1}form .act{grid-column:1/-1;display:flex;gap:10px}
+.splitbox{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.splitbox label{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:18px}
+.splitbox input{width:22px;height:22px}
+.hide{display:none!important}
+.bar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.bar-top label{display:flex;align-items:center;gap:8px}
+/* tap-to-open sections */
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.tw::before{content:'▸';display:inline-block;width:1.1em;color:var(--acc)}
+details[open]>summary .tw::before{content:'▾'}
+/* each person's total */
+.prow{display:grid;grid-template-columns:1.3fr 1fr 1.3fr 1.5fr;gap:8px;align-items:center;padding:12px}
+.prow>span:not(:first-child){text-align:right}
+.phead{color:var(--mute);font-size:16px;font-weight:600;border-bottom:1px solid var(--line)}
+details.person{border-bottom:1px solid var(--line)}details.person:last-child{border-bottom:0}
+details.person>summary{min-height:52px}
+.breakdown{padding:0 12px 16px 34px}
+.bl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:5px 0;border-bottom:1px dotted var(--line)}
+.bl span:first-child{flex:1 1 10em;min-width:0}
+.bl span:last-child{white-space:nowrap;text-align:right;margin-left:auto}
+.bl.tl{font-weight:700;border-bottom:0}
+/* expenses grouped by day */
+details.day{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.day>summary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:14px 16px;min-height:52px;font-size:19px}
+.item{display:flex;gap:14px;padding:12px 16px;border-top:1px solid var(--line);align-items:flex-start}
+.item .main{flex:1;min-width:0}
+.item .amt{font-weight:700;white-space:nowrap;text-align:right;font-size:19px}
+.item .acts{display:flex;gap:6px}
+details.more>summary{color:var(--acc);font-size:16px;min-height:44px;display:flex;align-items:center}
+.cat{color:var(--acc);font-size:16px;font-weight:600}
+.sub{color:var(--mute);font-size:16px;white-space:normal;max-width:560px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+footer{margin:24px 0 8px;text-align:center;color:var(--mute);font-size:16px}
+footer button{margin-top:6px}
+/* read-only unless editing is switched on */
+body:not(.editing) .edit-only{display:none!important}
+/* phones: no sideways scrolling; tables become stacked cards */
+@media(max-width:700px){
+  body{padding:12px}
+  h1{font-size:23px}
+  .two{grid-template-columns:1fr}
+  .pay{font-size:19px;flex-direction:column;align-items:flex-start}.pay .amt{font-size:26px}
+  .bar{grid-template-columns:1fr auto;gap:4px 10px}.bar i{grid-column:1/-1;order:3}
+  .phead{display:none}
+  .prow{grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 4px}
+  .prow>span{text-align:left!important}
+  .prow>span:first-child,.prow>span:last-child{grid-column:1/-1}
+  .prow>span[data-l]::before{content:attr(data-l) ' ';color:var(--mute);font-size:16px}
+  .breakdown{padding:0 4px 14px 8px}
+  .item{flex-wrap:wrap;padding:12px}
+  .item .acts{width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hampi–Badami Road Trip · 1–6 Dec 2026</h1>
+  <div class="tools edit-only">
+    <button class="p" id="add">+ Add expense</button>
+    <button id="csv">Download spreadsheet</button>
+    <button id="json">Save backup</button>
+    <button id="imp">Restore backup</button>
+    <input type="file" id="file" class="hide" accept=".json">
+  </div>
+</header>
+
+<section class="card hero">
+  <h2>Who pays whom</h2>
+  <div id="settle"></div>
+  <p class="tot" id="tot"></p>
+  <p class="tot" id="perPerson"></p>
+  <p class="tot" id="splitNote"></p>
+</section>
+<div class="alerts" id="alerts"></div>
+
+<div class="card">
+  <h2>Each person's total</h2>
+  <div class="people edit-only" id="people"></div>
+  <p class="sub">Tap a name to see how their part was worked out.</p>
+  <div class="prow phead"><span>Name</span><span>Paid</span><span>Their part of the costs</span><span>To pay / receive</span></div>
+  <div id="bal"></div>
+  <p class="sub" id="roundNote"></p>
+</div>
+<div class="card"><h2>By category</h2><div id="cats"></div></div>
+
+<form id="f" class="hide">
+  <label>Category *<select name="cat" id="cat"></select></label>
+  <label class="wide" style="grid-column:span 2">Description *<input name="name" required placeholder="Hotel name, petrol at Hubballi, Hampi entry…"></label>
+  <label class="d">Date *<input type="date" name="date"></label>
+  <label>Total (₹) *<input type="number" name="total" min="0" step="any" required></label>
+  <label>Paid so far (₹)<input type="number" name="paid" min="0" step="any" value="0"></label>
+  <label>Paid by *<select name="payer" id="payer" required></select></label>
+  <label>Paid with<input name="pay" placeholder="UPI, card, cash…"></label>
+  <label class="wide">Split equally among
+    <span class="splitbox" id="splitbox"></span>
+  </label>
+  <label class="s">Location<input name="loc"></label>
+  <label class="s">Check-in *<input type="date" name="cin"></label>
+  <label class="s">Check-out *<input type="date" name="cout"></label>
+  <label class="s">Rooms<input type="number" name="rooms" min="1" value="1"></label>
+  <label class="s">Guests<input type="number" name="guests" min="1" value="2"></label>
+  <label class="s">Room type<input name="room"></label>
+  <label class="s">Meals<select name="meals"><option>Room only</option><option>Breakfast</option><option>Half board</option><option>Full board</option></select></label>
+  <label class="s">Booked via<input name="via"></label>
+  <label class="s">Booking ref<input name="ref"></label>
+  <label class="s">Cancel by<input type="date" name="cancel"></label>
+  <label class="s">Contact<input name="contact"></label>
+  <label class="wide">Notes<textarea name="notes" rows="2"></textarea></label>
+  <div class="act"><button class="p">Save</button><button type="button" id="cancelBtn">Cancel</button></div>
+</form>
+
+<h2 style="margin-top:24px">All expenses</h2>
+<div class="bar-top">
+  <label>Show <select id="filter"></select></label>
+  <span class="sub" id="count"></span>
+</div>
+<p class="sub" id="dayHint">Tap a day to see its expenses.</p>
+<div id="rows"></div>
+<footer id="modeBox" class="hide"><div id="modeNote"></div><button id="mode"></button></footer>
+
+<script>
+const KEY='hampi-trip-expenses-v3',OLD='hampi-trip-expenses-v2';
+const CATS=['Stay','Fuel','Tolls & Parking','Local transport','Food','Vehicle upkeep','Entry & Activities','Flights / Train','Other'];
+const MMT='MakeMyTrip';
+const seedPeople=[{id:'p1',name:'Debasish'},{id:'p2',name:'Debojyoti'},{id:'p3',name:'Rathindra'},{id:'p4',name:'Monikankana'}];
+const ALL=['p1','p2','p3','p4'];
+const mk=(o)=>({cat:'Stay',date:'2026-11-12',via:MMT,pay:'UPI',split:ALL,...o});
+const seedExp=[
+ mk({id:'s1',name:'KSTDC Hotel Mayura Bhuvaneshwari',loc:'Kamalapur, Hampi',cin:'2026-12-01',cout:'2026-12-03',rooms:2,guests:4,room:'2× AC Deluxe Double',meals:'Breakfast',contact:'08394-200172',total:16065,paid:16065,payer:'p1'}),
+ mk({id:'s2',name:'KSTDC Hotel Mayura Bhuvaneshwari',loc:'Kamalapur, Hampi',cin:'2026-12-03',cout:'2026-12-04',rooms:1,guests:2,room:'AC Deluxe Double',meals:'Breakfast',contact:'08394-200172',total:3820,paid:3820,payer:'p1'}),
+ mk({id:'s3',name:'KSTDC Hotel Mayura Bhuvaneshwari',loc:'Kamalapur, Hampi',cin:'2026-12-03',cout:'2026-12-04',rooms:1,guests:2,room:'AC Semi Deluxe',meals:'Room only',contact:'08394-200172',total:2105,paid:2105,payer:'p1'}),
+ mk({id:'s4',name:'KSTDC Hotel Mayura Chalukya',loc:'Ramdurg Road, PWD Compound, Badami',cin:'2026-12-04',cout:'2026-12-06',rooms:2,guests:4,room:'2× Deluxe Room AC',meals:'Breakfast',contact:'0835-7220046',total:15706,paid:15706,payer:'p1'})
+];
+// On-trip spends, transcribed from Google Pay screenshots in inputs/Expenses-By-*/ (struck-out / highlighted rows excluded).
+// Categories for Debasish's un-annotated rows were inferred from the payee name.
+const GP='UPI (Google Pay)';
+const upi=(id,payer,date,cat,name,amt,notes)=>({id,cat,date,name,total:amt,paid:amt,payer,split:ALL,pay:GP,notes});
+const tripExp=[
+ // Debasish (p1)
+ upi('d01','p1','2026-12-01','Food','Sasya Paaka',777,''),
+ upi('d02','p1','2026-12-02','Food','Hotel Mayura Bhuvaneshwar',120,''),
+ upi('d03','p1','2026-12-02','Other','Sri Gowrishankar Handicraft & Stationery',120,''),
+ upi('d04','p1','2026-12-02','Fuel','Sri Balaji',3647.12,''),
+ upi('d05','p1','2026-12-03','Other','Tamarind Tree Way Side Amenities',20,''),
+ upi('d06','p1','2026-12-03','Other','Renuka Arcade',2583,''),
+ upi('d07','p1','2026-12-03','Food','Hotel Mayura Bhuvaneshwar',80,''),
+ upi('d08','p1','2026-12-03','Other','Mr Shivakumar R V',740,''),
+ upi('d09','p1','2026-12-03','Food','Hotel Mayura Bhuvaneshwar',550,''),
+ upi('d10','p1','2026-12-03','Food','Hotel Mayura Bhuvaneshwar',120,''),
+ upi('d11','p1','2026-12-04','Food','Hotel Mayura Bhuvaneshwar',330,''),
+ upi('d12','p1','2026-12-04','Food','Hotel Mayura Bhuvaneshwar',65,''),
+ upi('d13','p1','2026-12-05','Food','Hotel Mayura Chalukya, Badami',40,''),
+ upi('d14','p1','2026-12-05','Food','Hotel Mayura Chalukya, Badami',20,''),
+ upi('d15','p1','2026-12-05','Food','Hotel Mayura Chalukya, Badami',240,''),
+ upi('d16','p1','2026-12-05','Food','Hotel Mayura Chalukya, Badami',20,''),
+ upi('d17','p1','2026-12-05','Other','Ravikumar S Shivashimpi',1300,''),
+ upi('d18','p1','2026-12-05','Fuel','Prakash Fuel Point',2541,''),
+ upi('d19','p1','2026-12-05','Food','Ravi Cool Drinks',120,''),
+ upi('d20','p1','2026-12-06','Food','Hotel Vaibhav Grand',140,''),
+ // Rathindra (p3): handwritten notes on his screenshots
+ upi('r01','p3','2026-12-01','Entry & Activities','Fort entrance tickets (ASI)',80,'Archaeological Survey of India'),
+ upi('r02','p3','2026-12-01','Entry & Activities','Fort guide',600,'Channabasappa B'),
+ upi('r03','p3','2026-12-01','Food','Drinks at fort',210,'Thanniru Doni'),
+ upi('r04','p3','2026-12-01','Food','Drinks at fort',20,'Ekanatheshwari General Store'),
+ upi('r05','p3','2026-12-01','Food','Evening snacks',470,'Hotel Mayura Bhuvaneshwar'),
+ upi('r06','p3','2026-12-01','Food','Dinner',1910,'Italian Cafe Hampi'),
+ upi('r07','p3','2026-12-02','Entry & Activities','Entrance tickets (ASI)',140,'Archaeological Survey of India'),
+ upi('r08','p3','2026-12-02','Food','Coconut water',200,'Ibrahim Nagarad'),
+ upi('r09','p3','2026-12-02','Food','Lunch',920,'Hotel Mayura Bhuvaneshwar'),
+ upi('r10','p3','2026-12-02','Food','Tea',115,'Hotel Mayura Bhuvaneshwar'),
+ upi('r11','p3','2026-12-02','Other','Tip',100,'Yamanappa Parasappa'),
+ upi('r12','p3','2026-12-02','Food','Dinner',1410,'Hotel Mayura Bhuvaneshwar'),
+ upi('r13','p3','2026-12-04','Food','Lunch',1180,'Hotel Mayura Chalukya, Badami'),
+ upi('r14','p3','2026-12-04','Food','Coconut water',180,'Madhu Madivalar'),
+ upi('r15','p3','2026-12-04','Food','Dinner',860,'Hotel Mayura Chalukya, Badami'),
+ upi('r16','p3','2026-12-05','Entry & Activities','Entrance tickets (ASI)',20,'Archaeological Survey of India'),
+ upi('r17','p3','2026-12-05','Food','Lunch',1200,'Hotel Mayura Chalukya, Badami'),
+ upi('r18','p3','2026-12-05','Food','Tea / coffee',120,'Hotel Mayura Chalukya, Badami'),
+ upi('r19','p3','2026-12-05','Food','Dinner',970,'Hotel Mayura Chalukya, Badami')
+];
+// FASTag tolls from the FASTag statement CSV in inputs/Expenses-By-Debasish/, paid by Debasish. [date, time, plaza, ₹]
+[['2026-12-01','07:31','Hoskote Toll Plaza',25],['2026-12-01','07:54','Nalluru Devanahalli',85],['2026-12-01','08:34','Hulikunte',110],
+ ['2026-12-01','08:57','Chokkenahalli Toll Plaza',40],['2026-12-01','10:26','Karjeevanhally Toll Plaza',90],['2026-12-01','11:16','Guilalu Toll Plaza',90],
+ ['2026-12-01','14:27','Kananakatte',95],['2026-12-01','15:11','Thimmalapura',95],['2026-12-04','09:49','Hitnal',55],
+ ['2026-12-06','08:10','Hitnal',55],['2026-12-06','08:44','Thimmalapura',95],['2026-12-06','10:00','Kananakatte',95],
+ ['2026-12-06','10:44','Guilalu Toll Plaza',90],['2026-12-06','11:33','Karjeevanhally Toll Plaza',90],['2026-12-06','12:05','Chokkenahalli Toll Plaza',40],
+ ['2026-12-06','12:32','Hulikunte',110],['2026-12-06','13:12','Nalluru Devanahalli',85],['2026-12-06','13:48','Hoskote Toll Plaza',25]
+].forEach(([date,tm,plaza,amt],i)=>tripExp.push({...upi('t'+String(i+1).padStart(2,'0'),'p1',date,'Tolls & Parking','Toll: '+plaza,amt,'FASTag, '+tm),pay:'FASTag',iv:2}));
+// Cash paid by Debasish, from inputs/Expenses-By-Debasish/Cash expenses by Debasish.txt (added in ingest v5).
+[['c01','2026-12-01','Food','Drinking water',160],
+ ['c02','2026-12-03','Entry & Activities','Vittala visit',160],
+ ['c03','2026-12-03','Local transport','Golf cart',120],
+ ['c04','2026-12-04','Local transport','Auto-rickshaw, Badami',500],
+ ['c05','2026-12-05','Local transport','Auto-rickshaw, Badami',400]
+].forEach(([id,date,cat,name,amt])=>tripExp.push({...upi(id,'p1',date,cat,name,amt,''),pay:'Cash',iv:5}));
+// 6 Dec return leg: only Debasish & Debojyoti share these costs.
+// …plus the petrol bought on the evening of 5 Dec (Prakash Fuel Point, d18).
+const D6=['p1','p2'],D6x=['d18'];tripExp.forEach(h=>{if(h.date==='2026-12-06'||D6x.includes(h.id))h.split=D6});
+const INGEST=7; // to add more: append to tripExp with iv:INGEST+1, then bump this
+let S,editId=null,flt='All';
+try{
+  const s=localStorage.getItem(KEY),o=localStorage.getItem(OLD);
+  S=s?JSON.parse(s):o?{people:structuredClone(seedPeople),exp:JSON.parse(o).map(h=>({payer:'',split:ALL,...h}))}:{people:structuredClone(seedPeople),exp:structuredClone(seedExp)};
+}catch(e){S={people:structuredClone(seedPeople),exp:structuredClone(seedExp)}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(S.est){delete S.est;save()} // pre-trip fuel/toll/food estimate, removed after the trip
+// Add entries ingested in versions newer than S.ingest (iv = version an entry arrived in, default 1), skipping ids already present, so later edits/deletes stick.
+if((S.ingest||0)<INGEST){const have=new Set(S.exp.map(h=>h.id));
+  // v2: 6 Dec charges already saved from v1 (Hotel Vaibhav Grand) move to the Debasish+Debojyoti split.
+  if((S.ingest||0)<2)S.exp.forEach(h=>{if(/^d\d+$/.test(h.id)&&h.date==='2026-12-06')h.split=[...D6]});
+  // v3: the 5 Dec petrol also moves to the Debasish+Debojyoti split.
+  if((S.ingest||0)<3)S.exp.forEach(h=>{if(D6x.includes(h.id))h.split=[...D6]});
+  // v4: drop the "(guess)" / "Purpose not noted" labels from saved notes (left alone if the notes were edited).
+  if((S.ingest||0)<4)S.exp.forEach(h=>{if(/^d\d+$/.test(h.id)&&/^\(guess\)|^Purpose not noted$/.test(h.notes||''))h.notes=''});
+  // v6: new "Local transport" category for the golf cart and auto-rickshaw rides (left alone if the category was edited).
+  if((S.ingest||0)<6)S.exp.forEach(h=>{if(({c03:'Entry & Activities',c04:'Other',c05:'Other'})[h.id]===h.cat)h.cat='Local transport'});
+  // v7: page is published, so hotel booking numbers, bank name and old cancellation notes are removed from saved data too.
+  if((S.ingest||0)<7)S.exp.forEach(h=>{if(!/^s\d$/.test(h.id))return;delete h.ref;delete h.cancel;h.pay='UPI';if(/^(Partial refund|Booked in)/.test(h.notes||''))h.notes=''});
+  tripExp.forEach(h=>{if((h.iv||1)>(S.ingest||0)&&!have.has(h.id)){const c=structuredClone(h);delete c.iv;S.exp.push(c)}});S.ingest=INGEST;save()}
+const $=id=>document.getElementById(id);
+const inr=n=>(n<0?'-':'')+'₹'+Math.round(Math.abs(n)).toLocaleString('en-IN');
+const d0=s=>new Date(s+'T00:00:00');
+const iso=d=>d.toLocaleDateString('en-CA');
+const nights=h=>h.cat==='Stay'&&h.cin&&h.cout?Math.max(0,Math.round((d0(h.cout)-d0(h.cin))/864e5)):0;
+const fmt=s=>s?d0(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'–';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const when=h=>h.cat==='Stay'?h.cin:h.date;
+const pname=id=>S.people.find(p=>p.id===id)?.name;
+
+$('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+$('filter').innerHTML=['All',...CATS].map(c=>`<option>${c}</option>`).join('');
+$('filter').onchange=e=>{flt=e.target.value;render()};
+// plain-language helpers for 50+ readers
+const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a.at(-1);
+const inr2=n=>Math.abs(n*100-Math.round(n)*100)<0.5?inr(n):'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDay=k=>d0(k).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+const ids=()=>S.people.map(p=>p.id);
+const spl=h=>(h.split||[]).filter(id=>ids().includes(id));
+const sharedBy=h=>{const sp=spl(h);return !sp.length?'not shared with anyone':sp.length===S.people.length?`shared by all ${sp.length}`:sp.length===1?`for ${pname(sp[0])} only`:`shared by ${and(sp.map(pname))}`};
+// "Costs are shared by all 4, except ₹X (…) shared only by A & B."
+function splitNote(){const n=S.people.length,g={};
+  S.exp.forEach(h=>{const sp=spl(h);if(!sp.length||sp.length===n||!(h.paid>0))return;const k=[...sp].sort().join();(g[k]??={sp,items:[]}).items.push(h)});
+  const parts=Object.values(g).map(({sp,items})=>{const byDay={};items.forEach(h=>(byDay[when(h)]??=[]).push(h));
+    const what=Object.keys(byDay).sort().map(d=>S.exp.filter(h=>when(h)===d).every(h=>byDay[d].includes(h))?`everything on ${fmt(d)}`
+      :and(byDay[d].map(h=>(h.cat==='Fuel'?'petrol':h.name)+` on ${fmt(d)}`)));
+    return `<b>${inr(items.reduce((s,h)=>s+h.paid,0))}</b> (${esc(and(what))}) is shared only by <b>${esc(and(sp.map(pname)))}</b>`});
+  return parts.length?`Costs are shared equally by all ${n}, except: ${parts.join('; ')}.`:''}
+
+function settle(){
+  const paid={},share={};S.people.forEach(p=>paid[p.id]=share[p.id]=0);
+  let skipped=0;
+  S.exp.forEach(h=>{
+    const sp=(h.split||[]).filter(id=>id in share);
+    if(!(h.payer in paid)||!sp.length){if(h.paid>0)skipped++;return}
+    paid[h.payer]+=h.paid;sp.forEach(id=>share[id]+=h.paid/sp.length);
+  });
+  const net=S.people.map(p=>({id:p.id,name:p.name,paid:paid[p.id],share:share[p.id],net:paid[p.id]-share[p.id]}));
+  const cr=net.filter(x=>x.net>=1).map(x=>({...x})).sort((a,b)=>b.net-a.net);
+  const db=net.filter(x=>x.net<=-1).map(x=>({...x,net:-x.net})).sort((a,b)=>b.net-a.net);
+  const tx=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const a=Math.min(db[i].net,cr[j].net);
+    tx.push([db[i].id,cr[j].id,a]);db[i].net-=a;cr[j].net-=a;
+    if(db[i].net<1)i++;if(cr[j].net<1)j++}
+  return{net,tx,skipped};
+}
+
+function render(){
+  const T=S.exp.reduce((a,h)=>(a.t+=h.total,a.p+=h.paid,a),{t:0,p:0});
+  const stays=S.exp.filter(h=>h.cat==='Stay');
+  const night={};stays.forEach(h=>{for(let i=0;i<nights(h);i++){const k=iso(new Date(d0(h.cin).getTime()+i*864e5));night[k]=(night[k]||0)+(h.guests||0)}});
+  const nk=Object.keys(night).sort(),party=Math.max(0,...Object.values(night));
+  const np=S.people.length;
+  $('tot').innerHTML=`Trip total <b>${inr(T.t)}</b> · ${np} traveller${np===1?'':'s'} · ${S.exp.length} expenses`+(T.t-T.p>=1?` · <b class="neg">${inr(T.t-T.p)} still unpaid</b>`:'');
+
+  const by=CATS.map(c=>[c,S.exp.filter(h=>h.cat===c).reduce((s,h)=>s+h.total,0)]).filter(x=>x[1]);
+  $('cats').innerHTML=by.length?by.map(([c,v])=>`<div class="bar"><span>${c}</span><i style="width:${v/T.t*100}%"></i><em>${inr(v)} · ${Math.round(v/T.t*100)}%</em></div>`).join(''):'<span class="sub">No expenses yet.</span>';
+
+  // travellers + settlement
+  const {net,tx,skipped}=settle();
+  $('people').innerHTML=S.people.map(p=>`<span class="chip"><span data-r="${p.id}" style="cursor:pointer" title="Rename">${esc(p.name)}</span><button data-x="${p.id}" title="Remove">✕</button></span>`).join('')
+    +`<input id="newp" placeholder="Add traveller" size="14"><button id="addp">Add</button>`;
+  // Payments are rounded to whole rupees first; each person's "pays / receives" is the sum of their rounded payments, so the figures always add up.
+  const txR=tx.map(([a,b,m])=>[a,b,Math.round(m)]).filter(t=>t[2]>0);
+  const recv=id=>txR.filter(t=>t[1]===id).reduce((s,t)=>s+t[2],0),give=id=>txR.filter(t=>t[0]===id).reduce((s,t)=>s+t[2],0);
+  $('settle').innerHTML=txR.length?txR.map(([a,b,m])=>`<div class="pay"><span><b>${esc(pname(a))}</b> pays <b>${esc(pname(b))}</b></span><span class="amt">${inr(m)}</span></div>`).join(''):'<p>Everyone is settled up.</p>';
+  // Cost per person: people with the same part are grouped (a plain total ÷ 4 would match nobody when some costs are shared by fewer people).
+  const groups={};net.forEach(x=>(groups[Math.round(x.share)]??=[]).push(x.name));
+  const gl=Object.entries(groups).sort((a,b)=>b[0]-a[0]);
+  $('perPerson').innerHTML=!net.length?'':gl.length===1?`Cost per person: <b>${inr(+gl[0][0])}</b>`
+    :'Cost per person: '+gl.map(([v,names])=>`<b>${inr(+v)}</b> each for ${esc(and(names))}`).join(' · ');
+  $('splitNote').innerHTML=splitNote();
+  $('bal').innerHTML=net.map(x=>{const r=recv(x.id),g=give(x.id),mine=S.exp.filter(h=>spl(h).includes(x.id)&&h.paid>0&&S.people.some(p=>p.id===h.payer));
+    const res=r?`<span class="pos">receives ${inr(r)}</span>`:g?`<span class="neg">pays ${inr(g)}</span>`:'<span>nothing to settle</span>';
+    const paidFor=S.exp.filter(h=>h.payer===x.id&&h.paid>0&&spl(h).length);
+    return `<details class="person"><summary class="prow"><span><span class="tw"></span><b>${esc(x.name)}</b></span><span data-l="Paid">${inr(x.paid)}</span><span data-l="Their part">${inr(x.share)}</span>${res}</summary>
+    <div class="breakdown"><p><b>${esc(x.name)}'s part of each cost</b></p>
+    ${mine.sort((a,b)=>(when(a)||'').localeCompare(when(b)||'')).map(h=>{const k=spl(h).length;return `<div class="bl"><span>${fmt(when(h))} · ${esc(h.name)}</span><span>${inr2(h.paid)}${k>1?` ÷ ${k} = <b>${inr2(h.paid/k)}</b>`:''}</span></div>`}).join('')}
+    <div class="bl tl"><span>Their part in total</span><span>${inr2(x.share)}</span></div>
+    <p>${paidFor.length?`${esc(x.name)} paid <b>${inr2(x.paid)}</b> for the group (${paidFor.length} item${paidFor.length===1?'':'s'}, marked “Paid by ${esc(x.name)}” in the list below).`:`${esc(x.name)} did not pay for any shared cost.`}<br>
+    ${inr2(x.paid)} paid − ${inr2(x.share)} part = ${x.net>=0?'<b>'+inr2(x.net)+'</b> to receive':'<b>'+inr2(-x.net)+'</b> to pay'}${(r||g)&&Math.abs(Math.abs(x.net)-(r||g))>=0.005?`, which rounds to <b>${inr(r||g)}</b> in the payments above`:''}.</p></div></details>`}).join('');
+  $('roundNote').textContent=txR.length?'Payments are rounded to whole rupees, so a total can differ by a rupee or two from “paid − part”.':'';
+
+  const al=[],today=new Date();today.setHours(0,0,0,0);
+  if(skipped)al.push(['bad',`${skipped} paid expense${skipped>1?'s have':' has'} no “paid by” or split — left out of balances. Edit to fix.`]);
+  stays.forEach(h=>{
+    if(nights(h)<=0)al.push(['bad',`${esc(h.name)}: check-out must be after check-in`]);
+    if(h.cancel){const dl=Math.round((d0(h.cancel)-today)/864e5);
+      if(dl>=0&&dl<=10)al.push(['',`${esc(h.name)} (${fmt(h.cin)}): cancellation window closes ${dl===0?'today':'in '+dl+' day'+(dl>1?'s':'')} (${fmt(h.cancel)})`])}
+  });
+  if(nk.length)for(let t=d0(nk[0]);t<=d0(nk.at(-1));t=new Date(t.getTime()+864e5)){const k=iso(t);
+    if(!night[k])al.push(['bad',`No stay booked for night of ${fmt(k)}`]);
+    else if(night[k]<party)al.push(['',`Night of ${fmt(k)}: only ${night[k]} of ${party} guests covered`])}
+  $('alerts').innerHTML=al.map(([c,m])=>`<div class="${c}">${m}</div>`).join('');
+
+  // expense list: one group per day (tap to open), simple rows, booking details behind "More details"
+  const rows=S.exp.filter(h=>flt==='All'||h.cat===flt);
+  $('count').textContent=rows.length+' expense'+(rows.length===1?'':'s');
+  const days={};rows.forEach(h=>(days[when(h)||'']??=[]).push(h));
+  const first=S.exp.map(when).filter(Boolean).sort()[0];
+  const item=h=>{const n=nights(h),isS=h.cat==='Stay',due=h.total-h.paid;
+    const more=isS?[h.loc,`${n} night${n===1?'':'s'}, ${h.rooms} room${h.rooms>1?'s':''}, ${h.guests} guests`,h.room,h.meals,h.pay&&'Paid with '+h.pay,h.via&&'Booked on '+h.via,h.ref&&'Booking number '+h.ref,h.contact&&'Hotel phone '+h.contact,h.notes].filter(Boolean):[];
+    return `<div class="item"><div class="main"><div class="cat">${esc(h.cat==='Stay'?'Hotel':h.cat)}</div><b>${esc(h.name)}</b>
+      ${isS?`<div>${fmt(h.cin)} → ${fmt(h.cout)}</div>`:''}
+      <div class="sub">Paid by ${esc(pname(h.payer)||'—')} · ${esc(sharedBy(h))}</div>
+      ${!isS&&h.notes?`<div class="sub">${esc(h.notes)}</div>`:''}
+      ${more.length?`<details class="more"><summary><span class="tw"></span>More details</summary><div class="sub">${more.map(esc).join('<br>')}</div></details>`:''}</div>
+      <div class="amt">${inr2(h.total)}${due>=1?`<div class="neg" style="font-size:16px">${inr(due)} not yet paid</div>`:''}</div>
+      <div class="acts edit-only"><button data-e="${h.id}">Edit</button><button data-d="${h.id}" title="Delete" aria-label="Delete">✕</button></div></div>`};
+  const ord=h=>CATS.indexOf(h.cat);
+  $('dayHint').classList.toggle('hide',flt!=='All');
+  $('rows').innerHTML=rows.length?Object.keys(days).sort().map(k=>{const list=days[k].sort((a,b)=>ord(a)-ord(b)),sum=list.reduce((s,h)=>s+h.total,0);
+    const label=k?`Day ${Math.round((d0(k)-d0(first))/864e5)+1} · ${fmtDay(k)}`:'No date';
+    return `<details class="day"${flt!=='All'?' open':''}><summary><span><span class="tw"></span><b>${label}</b></span><span>${list.length} expense${list.length===1?'':'s'} · <b>${inr(sum)}</b></span></summary>${list.map(item).join('')}</details>`}).join('')
+    :'<p class="empty">Nothing here yet.</p>';
+}
+
+// travellers
+$('people').onclick=e=>{const t=e.target;
+  if(t.id==='addp'){const v=$('newp').value.trim();if(v){S.people.push({id:'p'+Date.now().toString(36),name:v});save();render()}}
+  if(t.dataset.r){const p=S.people.find(p=>p.id===t.dataset.r),v=prompt('Rename traveller',p.name);if(v&&v.trim()){p.name=v.trim();save();render()}}
+  if(t.dataset.x){const id=t.dataset.x;if(confirm(`Remove ${pname(id)}? Their payer/split entries will be cleared.`)){
+    S.people=S.people.filter(p=>p.id!==id);S.exp.forEach(h=>{if(h.payer===id)h.payer='';h.split=(h.split||[]).filter(x=>x!==id)});save();render()}}};
+$('people').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='newp')$('addp').click()};
+
+// form
+const f=$('f');
+function fillPeople(h){
+  $('payer').innerHTML='<option value="">Select…</option>'+S.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('splitbox').innerHTML=S.people.map(p=>`<label><input type="checkbox" name="split" value="${p.id}" ${(!h||(h.split||[]).includes(p.id))?'checked':''}>${esc(p.name)}</label>`).join('');
+  $('payer').value=h?.payer||'';
+}
+function toggle(){const s=$('cat').value==='Stay';f.querySelectorAll('.s').forEach(e=>e.classList.toggle('hide',!s));
+  f.elements.date.required=!s;f.elements.cin.required=f.elements.cout.required=s;
+  f.querySelector('.d').classList.toggle('hide',s)}
+$('cat').onchange=toggle;
+function open_(h){editId=h?.id||null;f.reset();if(h)for(const k in h)if(f.elements[k]&&k!=='payer'&&k!=='split')f.elements[k].value=h[k];
+  fillPeople(h);if(!h)f.elements.date.value=iso(new Date());toggle();f.classList.remove('hide');f.elements.name.focus()}
+$('add').onclick=()=>open_();
+$('cancelBtn').onclick=()=>f.classList.add('hide');
+f.onsubmit=e=>{e.preventDefault();
+  const fd=new FormData(f),o=Object.fromEntries(fd);o.split=fd.getAll('split');
+  ['rooms','guests','total','paid'].forEach(k=>o[k]=+o[k]||0);
+  if(!o.split.length){alert('Pick at least one person to split among');return}
+  if(o.cat==='Stay'&&!o.date)o.date=iso(new Date());
+  if(editId)S.exp=S.exp.map(h=>h.id===editId?{...o,id:editId}:h);else S.exp.push({...o,id:Date.now().toString(36)});
+  save();f.classList.add('hide');render()};
+$('rows').onclick=e=>{const b=e.target;
+  if(b.dataset.e)open_(S.exp.find(h=>h.id===b.dataset.e));
+  if(b.dataset.d&&confirm('Delete this entry?')){S.exp=S.exp.filter(h=>h.id!==b.dataset.d);save();render()}};
+
+// export / import
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$('json').onclick=()=>dl('hampi-expenses.json',JSON.stringify(S,null,1),'application/json');
+$('csv').onclick=()=>{const hd=['Category','Description','Date','Check-in','Check-out','Nights','Rooms','Guests','Total','Paid','Balance','Paid by','Split among','Paid with','Booked via','Ref','Cancel by','Notes'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  dl('hampi-expenses.csv',[hd,...S.exp.map(h=>[h.cat,h.name,h.date,h.cin,h.cout,nights(h),h.rooms,h.guests,h.total,h.paid,h.total-h.paid,pname(h.payer),(h.split||[]).map(pname).join('; '),h.pay,h.via,h.ref,h.cancel,h.notes])].map(r=>r.map(q).join(',')).join('\n'),'text/csv')};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const a=JSON.parse(await e.target.files[0].text());if(a.people&&a.exp&&confirm('Replace current data with imported file?')){S=a;save();render()}else if(!a.people)alert('Not a v3 backup')}catch{alert('Invalid file')}};
+// View-only for everyone. The editing switch appears only when the address ends in #edit (organiser only);
+// whether editing is on is remembered on this device.
+const EDIT='hampi-trip-edit-mode',canEdit=()=>location.hash==='#edit';
+const wantEdit=()=>{try{return localStorage.getItem(EDIT)==='1'}catch(e){return false}};
+function applyMode(){const on=canEdit()&&wantEdit();document.body.classList.toggle('editing',on);
+  $('modeBox').classList.toggle('hide',!canEdit());
+  $('mode').textContent=on?'Done editing':'Turn on editing';
+  $('modeNote').textContent=on?'Editing is on. Changes are saved only in this browser — they are not published.':'Editing is off.';
+  if(!on)f.classList.add('hide')}
+$('mode').onclick=()=>{try{wantEdit()?localStorage.removeItem(EDIT):localStorage.setItem(EDIT,'1')}catch(e){}applyMode()};
+addEventListener('hashchange',applyMode);applyMode();
+render();
+</script>
+</body>
+</html>
