@@ -63,6 +63,7 @@ form .wide{grid-column:1/-1}form .act{grid-column:1/-1;display:flex;gap:10px}
 .hide{display:none!important}
 .bar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap}
 .bar-top label{display:flex;align-items:center;gap:8px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 18px}
 /* tap-to-open sections */
 summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 .tw::before{content:'▸';display:inline-block;width:1.1em;color:var(--acc)}
@@ -172,7 +173,8 @@ body:not(.editing) .edit-only{display:none!important}
 
 <h2 style="margin-top:24px">All expenses</h2>
 <div class="bar-top">
-  <label>Show <select id="filter"></select></label>
+  <span class="filters"><label>Paid by <select id="who"></select></label>
+  <label>Category <select id="filter"></select></label></span>
   <span class="sub" id="count"></span>
 </div>
 <p class="sub" id="dayHint">Tap a day to see its expenses.</p>
@@ -258,7 +260,7 @@ const tripExp=[
 // …plus the petrol bought on the evening of 5 Dec (Prakash Fuel Point, d18).
 const D6=['p1','p2'],D6x=['d18'];tripExp.forEach(h=>{if(h.date==='2026-12-06'||D6x.includes(h.id))h.split=D6});
 const INGEST=7; // to add more: append to tripExp with iv:INGEST+1, then bump this
-let S,editId=null,flt='All';
+let S,editId=null,flt='All',fwho='';
 try{
   const s=localStorage.getItem(KEY),o=localStorage.getItem(OLD);
   S=s?JSON.parse(s):o?{people:structuredClone(seedPeople),exp:JSON.parse(o).map(h=>({payer:'',split:ALL,...h}))}:{people:structuredClone(seedPeople),exp:structuredClone(seedExp)};
@@ -289,8 +291,9 @@ const when=h=>h.cat==='Stay'?h.cin:h.date;
 const pname=id=>S.people.find(p=>p.id===id)?.name;
 
 $('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
-$('filter').innerHTML=['All',...CATS].map(c=>`<option>${c}</option>`).join('');
+$('filter').innerHTML='<option value="All">All categories</option>'+CATS.map(c=>`<option>${c}</option>`).join('');
 $('filter').onchange=e=>{flt=e.target.value;render()};
+$('who').onchange=e=>{fwho=e.target.value;render()};
 // plain-language helpers for 50+ readers
 const and=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a.at(-1);
 const inr2=n=>Math.abs(n*100-Math.round(n)*100)<0.5?inr(n):'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -388,8 +391,12 @@ function render(){
   $('alerts').innerHTML=al.map(([c,m])=>`<div class="${c}">${m}</div>`).join('');
 
   // expense list: one group per day (tap to open), simple rows, booking details behind "More details"
-  const rows=S.exp.filter(h=>flt==='All'||h.cat===flt);
-  $('count').textContent=rows.length+' expense'+(rows.length===1?'':'s');
+  // filters: category + "Paid by" (so each traveller can check their own payments)
+  if(fwho&&!S.people.some(p=>p.id===fwho))fwho='';
+  $('who').innerHTML='<option value="">Everyone</option>'+S.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('who').value=fwho;
+  const rows=S.exp.filter(h=>(flt==='All'||h.cat===flt)&&(!fwho||h.payer===fwho)),filtered=flt!=='All'||!!fwho;
+  $('count').innerHTML=fwho?`<b>${rows.length}</b> payment${rows.length===1?'':'s'} by ${esc(pname(fwho))} · <b>${inr2(rows.reduce((s,h)=>s+h.paid,0))}</b>`
+    :rows.length+' expense'+(rows.length===1?'':'s');
   const days={};rows.forEach(h=>(days[when(h)||'']??=[]).push(h));
   const first=S.exp.map(when).filter(Boolean).sort()[0];
   const item=h=>{const n=nights(h),isS=h.cat==='Stay',due=h.total-h.paid;
@@ -402,11 +409,11 @@ function render(){
       <div class="amt">${inr2(h.total)}${due>=1?`<div class="neg" style="font-size:16px">${inr(due)} not yet paid</div>`:''}</div>
       <div class="acts edit-only"><button data-e="${h.id}">Edit</button><button data-d="${h.id}" title="Delete" aria-label="Delete">✕</button></div></div>`};
   const ord=h=>CATS.indexOf(h.cat);
-  $('dayHint').classList.toggle('hide',flt!=='All');
+  $('dayHint').classList.toggle('hide',filtered);
   $('rows').innerHTML=rows.length?Object.keys(days).sort().map(k=>{const list=days[k].sort((a,b)=>ord(a)-ord(b)),sum=list.reduce((s,h)=>s+h.total,0);
     const label=k?`Day ${Math.round((d0(k)-d0(first))/864e5)+1} · ${fmtDay(k)}`:'No date';
-    return `<details class="day"${flt!=='All'?' open':''}><summary><span><span class="tw"></span><b>${label}</b></span><span>${list.length} expense${list.length===1?'':'s'} · <b>${inr(sum)}</b></span></summary>${list.map(item).join('')}</details>`}).join('')
-    :'<p class="empty">Nothing here yet.</p>';
+    return `<details class="day"${filtered?' open':''}><summary><span><span class="tw"></span><b>${label}</b></span><span>${list.length} expense${list.length===1?'':'s'} · <b>${inr(sum)}</b></span></summary>${list.map(item).join('')}</details>`}).join('')
+    :`<p class="empty">${fwho?`No payments by ${esc(pname(fwho))}${flt!=='All'?' in '+esc(flt):''}.`:'Nothing here yet.'}</p>`;
 }
 
 // travellers
